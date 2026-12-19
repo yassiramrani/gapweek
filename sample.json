@@ -1,0 +1,15 @@
+{
+  "college_name": "University of Minnesota-Twin Cities",
+  "person": {
+    "tuition": 18975,
+    "room_and_board": 15273,
+    "other_expenses": 3693,
+    "scholarships": [
+      {
+        "name": "Estimated Financial Aid & Scholarships",
+        "amount": 26279,
+        "is_recurring": true
+      }
+    ]
+  }
+}
