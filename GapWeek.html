@@ -1,0 +1,163 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GapWeek · Semester cash flow</title><style>*{box-sizing:border-box}body{margin:0;background:#f6f6f2;color:#181c34;font:16px/1.45 'Segoe UI',Arial,sans-serif;--v:#503de1;--line:#dcdee2}header{border-bottom:1px solid var(--line);background:white}.wrap{width:min(1160px,93%);margin:auto}.top,.row,nav,.intro,strong,.stats,#actions,.date{display:flex;align-items:center;justify-content:space-between;gap:16px}.top{height:75px}strong{font-size:26px;letter-spacing:-1.4px;gap:10px}button,select,input{font:inherit;color:inherit}button,select{cursor:pointer}button{border:0;background:none;color:var(--v);font-weight:650;padding:9px 5px;font-size:15px}button:hover{text-decoration:underline}.outline,select,.primary{padding:10px 17px;border:1px solid #ccced7;background:white;color:#181c34;border-radius:10px;font-weight:600}.primary{background:var(--v);color:white;border:0;padding:13px 20px}.intro{margin:34px 0 24px;align-items:end}h1,h2,p{margin:0}h1{font-size:clamp(30px,3.45vw,47px);letter-spacing:-.055em;line-height:1.14;margin-top:7px}.eyebrow,.unit{font:700 12px/1.5 Consolas,monospace;letter-spacing:1px;color:var(--v)}.pick label,.date{display:block;font-size:14px;font-weight:600}select{margin-top:5px;width:100%;min-width:235px}.grid{display:grid;grid-template-columns:32% 1fr;gap:22px}aside,.repair,details,#source{background:white;border:1px solid var(--line);border-radius:19px;padding:20px 25px}h2{font-size:22px;letter-spacing:-.04em}#fields label,.date{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:15px;font-weight:600;margin-top:15px}input[type=number],input[type=date]{padding:6px;border:1px solid #d2d5df;border-radius:7px;width:105px;text-align:right;background:#f9f9fc;font-weight:600}input[type=date]{width:151px}input[type=range]{display:block;margin:8px 0;width:100%;height:6px;accent-color:var(--v);cursor:pointer}.date{padding-top:16px;border-top:1px solid var(--line);margin-top:24px}.board{background:#161b36;color:#fff;border-radius:20px;padding:25px 30px 20px}.unit{color:#b3bdd7;font-size:11px}#status{color:#ffaf88;font-weight:650}.stats{margin:20px 0 4px;justify-content:start;gap:8%}small{display:block;color:#c7cbe0;font-size:14px}.stats b{font-size:clamp(26px,3vw,42px);font-variant-numeric:tabular-nums;letter-spacing:-.045em}#gap{color:#ffae85}#plot svg{width:100%;display:block;cursor:crosshair}.inspect{font-size:14px;color:#e7e9fd;text-align:center}.inspect input{accent-color:#b7ed92;margin:14px auto 6px;width:94%}.repair{margin-top:18px;background:#edebff;border-color:#dcd6ff}.repair h2{font-size:25px;margin:6px 0}.repair p,#source,dialog{color:#404668}#actions{justify-content:start;margin-top:14px}details{margin:22px 0}summary{font-weight:650;cursor:pointer}summary span{float:right;color:#60667d;font-size:14px}table{width:100%;border-collapse:collapse;margin-top:16px;text-align:right}td,th{padding:10px;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}.neg{background:#fff0e8;color:#872f0f}footer{font-size:14px;color:#5b6276;margin:18px 0 35px}dialog{width:min(530px,93%);padding:30px;border:0;border-radius:18px}dialog::backdrop{background:#11163499}#close{float:right;font-size:28px;padding:0}dialog p{margin-top:14px}textarea{width:100%;height:210px;font:inherit;padding:12px;margin-top:14px}#source{margin-bottom:18px}a{color:var(--v)}[hidden]{display:none!important}
+@media(max-width:820px){.grid{display:flex;flex-direction:column-reverse}.intro{align-items:stretch;flex-direction:column}.board,aside,.repair,details{padding:17px}.stats{gap:4%;justify-content:space-between}small,.unit{font-size:11px}.unit{letter-spacing:0}.top{height:62px}nav{gap:6px}nav button,.outline{font-size:13px;padding:7px}strong{font-size:21px;gap:5px}strong svg{width:24px}.inspect{font-size:12px}.repair h2{font-size:21px}.intro{margin:20px 0}.stats b{font-size:24px}#actions{gap:9px}#actions button{font-size:14px;padding:10px}.wrap{width:94%}}
+#stress{margin-top:22px;background:white;padding:22px 26px;border-radius:18px;border:1px solid var(--line)}#stress p{font-size:15px;color:#515973;margin-top:7px}#delays{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}#delays div{background:#e3f5ed;color:#135643;border-radius:10px;padding:14px}#delays .loss{background:#fff0e8;color:#903b1d}#delays b{display:block;font-size:25px}#delays span{display:block;font-size:14px}.row{flex-wrap:wrap}#fields label{flex-wrap:wrap}@media(max-width:660px){#delays{grid-template-columns:1fr 1fr}#stress{padding:16px}#delays div{padding:10px}.stats{gap:8px}.unit{display:none}#plot svg text{font-size:19px}.stats b{font-size:clamp(15px,5.5vw,24px)}#actions{flex-wrap:wrap}}@media print{header,button,#actions,.inspect input,#fields input[type=range],.pick{display:none!important}body{background:white}.grid{display:block}#fields{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px}.board{print-color-adjust:exact;break-inside:avoid}details{break-before:page}.repair{break-inside:avoid}}
+</style></head>
+<body><header><div class="wrap top"><strong><svg width="34" height="32" viewBox="0 0 34 32" aria-hidden="true"><path d="M0 5h9v20h9V7h16" stroke="#5641ed" stroke-width="7" fill="none"/></svg>GapWeek</strong><nav><button id="guide">How it works</button><button class="outline" id="print">Print plan ↗</button></nav></div></header>
+<main class="wrap"><div class="intro"><div><div class="eyebrow">STUDENT FINANCE &nbsp; / &nbsp; 16 WEEKS</div><h1>Will your money arrive in time?</h1></div><div class="pick"><label for="sample">Start with an example</label><select id="sample"><option value="0">Campus job + grant</option><option value="1">Late scholarship</option><option value="2">GradBuddy · Minnesota</option></select></div></div>
+<div id="source" hidden></div>
+<div class="grid"><aside><div class="row"><h2>Semester inputs</h2><button id="reset">Reset</button></div><div id="fields"></div><label class="date">Semester starts<input type="date" id="date" value="2027-01-18"></label></aside>
+<section><div class="board"><div class="row"><span id="status"></span><span class="unit">USD &nbsp; / &nbsp; WEEKLY BALANCE</span></div><div class="stats"><div><small>Largest shortfall</small><b id="gap"></b></div><div><small>Semester end</small><b id="end"></b></div><div><small>Weeks below $0</small><b id="duration"></b></div></div>
+<div id="plot"></div><div class="inspect"><label for="week" id="read"></label><input id="week" type="range" min="1" max="16" value="4"></div></div>
+<div class="repair"><div class="eyebrow" id="count"></div><h2 id="fix"></h2><p id="detail"></p><div id="actions"><button class="primary" id="try">Preview change →</button><button id="ask">Draft a request</button></div></div>
+</section></div>
+<article id="stress"><div class="row"><div><div class="eyebrow">AID DELAY TEST</div><h2>What if the money arrives late?</h2></div><button id="safe" class="outline"></button></div><p id="risk"></p><div id="delays"></div><p id="hint"></p></article>
+<details id="ledger"><summary>Weekly cash flow <span>16 weeks</span></summary><div style="overflow:auto"><table><thead><tr><th>Week</th><th>Start</th><th>Money in</th><th>Money out</th><th>Balance</th></tr></thead><tbody></tbody></table></div><button id="csv">Download CSV ↓</button></details>
+<footer>Educational simulation only. Weekly totals can hide shortfalls within a week. Confirm dates with your school.<br>Edits stay in this tab. Refreshing clears them. No sign-in or bank connection.</footer></main>
+<dialog><button id="close" aria-label="Close">×</button><h2 id="title"></h2><div id="body"></div></dialog><script type="module">const base={cash:620,earn:200,spend:240,bill:1100,due:1,grant:2100,aid:5}
+const weeks=16
+function forecast(p) {
+ let bal=p.cash,low=bal,first=0,count=0,minAt=0,rows=[]
+ for(let w=1;w<=weeks;w++){
+  const incoming=p.earn+(p.aid===w?p.grant:0),out=p.spend+(p.due===w?p.bill:0)
+  bal+=incoming-out
+  if(bal<low){low=bal;minAt=w}
+  if(bal<0){first ||= w;count++}
+  rows.push({w,incoming,out,bal})
+ }
+ return {rows,end:bal,need:Math.max(0,-low),first,count,minAt}
+}
+// Exhaust the finite calendar. Prefer the least change among minimum-gap options.
+function options(p) {
+ const results=[]
+ for(let due=p.due;due<=weeks;due++){
+  for(let aid=p.aid;aid>=1;aid--){
+   const f=forecast({...p,due,aid})
+   results.push({due,aid,need:f.need,count:f.count,shift:due-p.due+p.aid-aid})
+  }
+ }
+ return results.sort((a,b)=>a.need-b.need||a.shift-b.shift||a.count-b.count||b.aid-a.aid)
+}
+// A later credit never raises an earlier balance. The longest delay bounds all shorter ones.
+function stress(p){
+ const needs=[0,1,2,3].map(lag=>forecast({...p,aid:p.aid+lag}).need)
+ let due=p.due
+ for(;due<=weeks;due++)if(!forecast({...p,aid:p.aid+3,due}).need)break
+ return {needs,due:due<=weeks?due:null}
+}
+function fromPlan(data){
+ const {tuition,room_and_board,other_expenses,scholarships}=data.person
+ const amounts=[tuition,room_and_board,other_expenses,...scholarships.map(s=>s.amount)]
+ if(amounts.some(x=>!Number.isFinite(x)||x<0))throw Error('Missing annual values')
+ return {...base,bill:Math.round(tuition/2),grant:Math.round(scholarships.reduce((v,s)=>v+s.amount,0)/2),spend:Math.round((room_and_board+other_expenses)/32)}
+}
+
+const $=s=>document.querySelector(s),txt=(s,t)=>$(s).textContent=t,m=x=>(x<0?'−':'')+'$'+Math.abs(x).toLocaleString('en-US')
+let p={...base},original=null,best,version=0,stored={
+  "college_name": "University of Minnesota-Twin Cities",
+  "person": {
+    "tuition": 18975,
+    "room_and_board": 15273,
+    "other_expenses": 3693,
+    "scholarships": [
+      {
+        "name": "Estimated Financial Aid & Scholarships",
+        "amount": 26279,
+        "is_recurring": true
+      }
+    ]
+  }
+}
+const labels={cash:'Starting cash ($)',earn:'Weekly income ($)',spend:'Weekly living costs ($)',bill:'School bill ($)',due:'Bill due week',grant:'Aid payment ($)',aid:'Aid arrival week'}
+function date(w){
+ const d=new Date(($('#date').value||'2027-01-18')+'T12:00:00Z')
+ d.setUTCDate(d.getUTCDate()+7*(w-1))
+ return d.toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'})
+}
+for(const [key,label] of Object.entries(labels)){
+ const timing=['due','aid'].includes(key),min=timing?1:0,max=timing?16:999999
+ $('#fields').insertAdjacentHTML('beforeend','<label>'+label+'<input type="number" id="'+key+'" min="'+min+'" max="'+max+'"></label>'+(timing?'<input type="range" id="'+key+'Slider" aria-label="'+label+' slider" min="1" max="16">':''))
+ const field=$('#'+key)
+ function update(e){
+  if($('#source').textContent.startsWith('Checking')){version++;$('#source').textContent='Sample import cancelled by edit. Reset to retry.'}original=null;p[key]=Math.round(Math.max(min,Math.min(max,Number(e.target.value))))
+  if(timing)$('#'+key+'Slider').value=p[key]
+  if(field!==e.target||+field.value>max||+field.value<min&&field.value!==''||!Number.isInteger(+field.value))field.value=p[key]
+  draw(true)
+ }
+ field.oninput=update;field.onblur=()=>field.value=p[key]
+ if(timing)$('#'+key+'Slider').oninput=update
+}
+function sync(){
+ for(const k in labels){$('#'+k).value=p[k];if($('#'+k+'Slider'))$('#'+k+'Slider').value=p[k]}
+ draw(true)
+}
+function graph(f){
+ const values=[p.cash,...f.rows.map(r=>r.bal)],hi=Math.max(1,...values),lo=Math.min(0,...values),x=i=>92+39*i,y=a=>20+170*(hi-a)/(hi-lo),z=y(0),w=+$('#week').value
+ const line=values.slice(1).map((v,i)=>'H'+x(i+1)+'V'+y(v)).join(' ')
+ let svg='<svg viewBox="0 0 748 230" role="img" aria-label="Weekly closing balances. Full figures in weekly cash flow table."><defs><clipPath id="below"><rect y="'+z+'" width="748" height="220"/></clipPath></defs>'
+ const text=(a,b,s,c='#c5cbe1',anchor='middle')=>'<text x="'+a+'" y="'+b+'" fill="'+c+'" text-anchor="'+anchor+'" font-size="16">'+s+'</text>'
+ for(const v of [hi,0,lo].filter((v,i,a)=>a.indexOf(v)===i&&(v===0||Math.abs(y(v)-z)>17))){
+ svg+='<path d="M92 '+y(v)+'H723" stroke="'+(v===0?'#8991ab':'#363e59')+'" stroke-dasharray="5 5"/>'+text(82,y(v)+5,m(v),'#c5cbe1','end')
+ }
+ for(let i of [1,4,8,12,16])svg+=text(x(i),219,'W'+i)
+ const path='M92 '+y(p.cash)+line+'H726'
+ for(const [col,clip] of [['#a7ecaf',''],['#ff9b71','clip-path="url(#below)"']])svg+='<g '+clip+'><path d="'+path+'V'+z+'H92Z" fill="'+col+'" opacity=".12"/><path d="'+path+'" fill="none" stroke="'+col+'" stroke-width="4" stroke-linejoin="round"/></g>'
+ svg+='<path d="M'+x(w)+' 12V197" stroke="white" opacity=".6"/>'+values.map((v,i)=>'<circle cx="'+x(i)+'" cy="'+y(v)+'" r="'+(i===w?7:3)+'" fill="'+(v<0?'#ffa57d':'#a7ecaf')+'" stroke="'+(i===w?'white':'none')+'" stroke-width="2"/>').join('')
+ $('#plot').innerHTML=svg+'</svg>'
+ const r=f.rows[w-1];txt('#read','Week '+w+' · '+date(w)+'   /   In '+m(r.incoming)+'   /   Out '+m(r.out)+'   /   Balance '+m(r.bal))
+}
+function draw(focus=false){
+ const f=forecast(p),all=options(p);best=all[0]
+ if(focus)$('#week').value=f.minAt||p.aid
+ txt('#gap',m(f.need));txt('#end',(f.end>0?'+':'')+m(f.end));txt('#duration',f.count+' / 16')
+ txt('#status',original?'Preview · hypothetical dates':f.first?'First gap in week '+f.first:'No weekly shortfall')
+ $('#status').style.color=f.need?'#ffaf88':'#a7ecaf'
+ graph(f)
+ const {needs,due}=stress(p)
+ $('#delays').innerHTML=needs.map((v,i)=>'<div class="'+(v?'loss':'')+'"><span>'+(i?'+'+i+' week'+(i>1?'s':''):'On time')+'</span><b>'+m(v)+'</b><span>largest gap</span></div>').join('')
+ txt('#risk','Holding the bill date fixed, compare the largest shortfall under four arrival dates. Aid after week 16 is excluded.')
+ txt('#hint',due===null?'No bill date in this term covers all four cases.':due===p.due?'This bill date covers all four weekly scenarios.':'Week '+due+' is the earliest bill week that avoids a gap in all four scenarios, if approved.')
+ $('#safe').hidden=!due||due===p.due;txt('#safe','Preview week '+due+' bill →')
+ $('#safe').onclick=()=>{original ||= p;p={...p,due};sync()}
+ $('tbody').innerHTML=f.rows.map(r=>'<tr class="'+(r.bal<0?'neg':'')+'"><td>'+r.w+'</td><td>'+date(r.w)+'</td><td>'+m(r.incoming)+'</td><td>'+m(r.out)+'</td><td>'+m(r.bal)+'</td></tr>').join('')
+ const changes=describe(p,best),improves=best.need<f.need
+ txt('#count',original?'DATE PREVIEW  /  NO CHANGES SENT':all.length+' DATE COMBINATIONS CHECKED')
+ txt('#fix',original?'Shortfall changes from '+m(forecast(original).need)+' to '+m(f.need):!f.need?'Your weekly balances stay above or at zero':improves?changes:'Moving dates alone cannot close this gap')
+ txt('#detail',original?'The semester total stays at '+m(f.end)+'. These dates still need approval.':!f.need?'Stress test the plan by moving aid later. Check exact due dates before relying on a weekly total.':improves?'If approved, the largest gap drops to '+m(best.need)+'. Your semester ends at '+m(f.end)+' either way.'+(best.need?' You still need a separate solution for the remaining gap.':''):'Even the best timing leaves a '+m(f.need)+' shortfall. Review costs and ask your school about available support.')
+ $('#try').hidden=!original&&!improves;txt('#try',original?'Undo preview':'Preview change →');$('#ask').hidden=original?!forecast(original).need:!f.need
+}
+function describe(a,b){
+ return [b.due!==a.due?'move the bill to week '+b.due:'',b.aid!==a.aid?'bring aid forward to week '+b.aid:''].filter(Boolean).join(' and ').replace(/^./,c=>c.toUpperCase())
+}
+$('#try').onclick=()=>{if(original){p=original;original=null}else{original=p;p={...p,due:best.due,aid:best.aid}}sync()}
+$('#week').oninput=()=>graph(forecast(p))
+$('#plot').onclick=e=>{const rect=$('#plot').getBoundingClientRect();$('#week').value=Math.round(((e.clientX-rect.left)*748/rect.width-92)/39);graph(forecast(p))}
+$('#date').onchange=()=>draw()
+function modal(title,html){txt('#title',title);$('#body').innerHTML=html;$('dialog').showModal()}
+$('#close').onclick=()=>$('dialog').close()
+$('#guide').onclick=()=>modal('How GapWeek works','<p>Choose a sample or enter your own whole-dollar numbers. Each week adds income and any aid, then deducts living costs and any school bill. The lowest negative balance is the largest shortfall.</p><p>We try every later bill week and earlier aid week within 16 weeks, including the original dates. We minimize the shortfall, then total weeks moved, then weeks below zero. Equal options favor less change to aid.</p><p>Preview is hypothetical. Your school may decline. Editing during a preview keeps the displayed dates. This tool assumes a single bill and aid payment, no late fees and no interest.</p><p>Only the GradBuddy example contacts an external service through the local server, using a fixed sample. No budget entries leave this page.</p>')
+$('#ask').onclick=()=>{
+ const a=original||p,b=original?p:best
+ modal('Ask your school','<p>Edit and copy this note. Nothing is sent.</p><textarea aria-label="Request text"></textarea><button class="primary" id="copy">Copy note</button>')
+ $('textarea').value='Hello,\n\nI’m trying to plan for a possible cash shortfall in the week of '+date(forecast(a).first)+'. My bill is due the week of '+date(a.due)+' and I expect aid the week of '+date(a.aid)+'. '+(describe(a,b)?'Would it be possible to '+[b.due!==a.due?'move the bill to the week of '+date(b.due):'',b.aid!==a.aid?'release aid the week of '+date(b.aid):''].filter(Boolean).join(' and ')+'? ':'')+'Could you confirm the dates, any fees, and what support is available?\n\nThank you.'
+ $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('textarea').value);txt('#copy','Copied')}catch{$('textarea').select();txt('#copy','Press Ctrl+C to copy')}}
+}
+async function load(){
+ const id=++version,idx=$('#sample').selectedIndex,box=$('#source')
+ original=null;box.hidden=idx!==2;$('#date').value='2027-01-18'
+ if(idx!==2){p=idx?{...base,cash:380,bill:850,grant:1000,aid:9}: {...base};sync();return}
+ p={...base};sync();box.textContent='Checking GradBuddy for updated sample estimates…'
+ let data,live=false
+ try{if(location.protocol==='file:')throw Error();const res=await fetch('/api/plan');if(!res.ok)throw Error();data=await res.json();fromPlan(data);live=true}
+ catch{data=stored||await(await fetch('sample.json')).json()}
+ if(id!==version)return
+ p=fromPlan(data);original=null;sync()
+ box.textContent='GradBuddy · '+(live?'Live API':'Saved API sample')+' · '+data.college_name+' · Economics, MN, $48,000 household income. We split estimated annual tuition and aid over two terms, and housing, food and other costs over 32 weeks, rounded to dollars. Starting cash, income and dates are fictional. Edits apply locally. '
+ if(live&&/^https:\/\/(uat\.)?gradbuddy\.io\//.test(data.url)){
+ const a=document.createElement('a');a.href=data.url;a.textContent='View sponsor plan ↗';a.target='_blank';a.rel='noopener noreferrer';box.append(a)
+ }
+}
+$('#sample').onchange=load;$('#reset').onclick=load
+$('#print').onclick=()=>{$('#ledger').open=true;window.print()}
+$('#csv').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([['Week,Start,In,Out,Balance',...forecast(p).rows.map(r=>[r.w,date(r.w),r.incoming,r.out,r.bal].join(','))].join('\r\n')],{type:'text/csv'}));a.download=original?'GapWeek-preview.csv':'GapWeek.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+sync()
+</script></body></html>

@@ -22,6 +22,13 @@ export function options(p) {
  }
  return results.sort((a,b)=>a.need-b.need||a.shift-b.shift||a.count-b.count||b.aid-a.aid)
 }
+// A later credit never raises an earlier balance. The longest delay bounds all shorter ones.
+export function stress(p){
+ const needs=[0,1,2,3].map(lag=>forecast({...p,aid:p.aid+lag}).need)
+ let due=p.due
+ for(;due<=weeks;due++)if(!forecast({...p,aid:p.aid+3,due}).need)break
+ return {needs,due:due<=weeks?due:null}
+}
 export function fromPlan(data){
  const {tuition,room_and_board,other_expenses,scholarships}=data.person
  const amounts=[tuition,room_and_board,other_expenses,...scholarships.map(s=>s.amount)]
