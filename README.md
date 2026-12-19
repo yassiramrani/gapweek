@@ -8,6 +8,8 @@ Can a student finish a semester $980 ahead and still miss the first bill? Yes. G
 
 ## Run it
 
+With Node.js 22 or newer, run `npm start` from the repository root to launch the local server. Use `npm test` to run the checks and `npm run build` to rebuild the offline file. No dependency installation is required.
+
 Open **GapWeek.html** in a modern browser. Everything works offline, including a saved GradBuddy sample. Refresh clears edits. No install, account, or analytics.
 
 For the **live GradBuddy API**, run `node server.mjs` with Node.js 22+ and open http://127.0.0.1:4177/ . Select **GradBuddy · Minnesota**. Look for “Live API” or “Saved API sample.” Stop the server with Ctrl+C. No packages or keys are needed.
