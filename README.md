@@ -6,6 +6,8 @@ Can a student finish a semester $980 ahead and still miss the first bill? Yes. G
 
 ![GapWeek balance and preview](preview.png)
 
+[Try the interactive demo](https://yassiramrani.github.io/gapweek/) · [Watch the 2-minute walkthrough](https://yassiramrani.github.io/gapweek/demo.html)
+
 ## Run it
 
 With Node.js 22 or newer, run `npm start` from the repository root to launch the local server. Use `npm test` to run the checks and `npm run build` to rebuild the offline file. No dependency installation is required.

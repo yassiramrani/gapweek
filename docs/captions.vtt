@@ -1,0 +1,158 @@
+WEBVTT
+
+1
+00:00:00.200 --> 00:00:04.352
+College and University division. This is Gap Week. Can a
+
+2
+00:00:04.352 --> 00:00:08.504
+student finish the semester with nine hundred and eighty dollars
+
+3
+00:00:08.504 --> 00:00:12.656
+left, and still miss their first payment? Watch what happens.
+
+4
+00:00:13.256 --> 00:00:16.250
+Meet Sam, a fictional student. Sam has six
+
+5
+00:00:16.250 --> 00:00:19.244
+hundred and twenty dollars, a campus job, and
+
+6
+00:00:19.244 --> 00:00:22.238
+a grant. The school bill is due in
+
+7
+00:00:22.238 --> 00:00:25.232
+week one. The grant arrives in week five.
+
+8
+00:00:25.832 --> 00:00:29.104
+The orange section is the problem. By week
+
+9
+00:00:29.104 --> 00:00:32.784
+four, Sam is six hundred and forty dollars short.
+
+10
+00:00:32.784 --> 00:00:36.056
+The semester total hides four weeks below zero.
+
+11
+00:00:36.656 --> 00:00:39.564
+Open the weekly ledger. We start with cash,
+
+12
+00:00:39.564 --> 00:00:42.836
+add income and aid, then subtract living costs and
+
+13
+00:00:42.836 --> 00:00:46.108
+the bill. These are weekly totals. We can't see
+
+14
+00:00:46.108 --> 00:00:49.016
+the order of payments on the same day.
+
+15
+00:00:49.616 --> 00:00:53.746
+Gap Week checks eighty possible calendars. It tries later bill
+
+16
+00:00:53.746 --> 00:00:57.462
+dates and earlier grant dates. It minimizes the largest
+
+17
+00:00:57.462 --> 00:01:01.592
+shortfall first, and then the total number of weeks moved.
+
+18
+00:01:02.192 --> 00:01:05.101
+Let's preview a week five bill. The
+
+19
+00:01:05.101 --> 00:01:08.427
+orange disappears. The ending balance hasn't changed by
+
+20
+00:01:08.427 --> 00:01:11.336
+a cent. But is that plan reliable?
+
+21
+00:01:11.936 --> 00:01:14.996
+Here is our delay test. If aid arrives
+
+22
+00:01:14.996 --> 00:01:18.056
+just one week late, the gap returns at
+
+23
+00:01:18.056 --> 00:01:21.116
+six hundred and eighty dollars. Three weeks late,
+
+24
+00:01:21.116 --> 00:01:24.176
+and the gap reaches seven hundred and sixty.
+
+25
+00:01:24.776 --> 00:01:27.701
+Week eight is the earliest bill date that
+
+26
+00:01:27.701 --> 00:01:30.992
+works for all four scenarios. We can preview it,
+
+27
+00:01:30.992 --> 00:01:34.283
+then draft a request asking the school to confirm
+
+28
+00:01:34.283 --> 00:01:37.208
+the dates and fees. No email is sent.
+
+29
+00:01:37.808 --> 00:01:41.671
+Now choose the Grad Buddy example. Our Node server
+
+30
+00:01:41.671 --> 00:01:45.535
+calls the Plan API with a fixed example profile.
+
+31
+00:01:45.535 --> 00:01:48.969
+We convert its annual tuition, aid and living
+
+32
+00:01:48.969 --> 00:01:52.832
+cost estimates into semester inputs. The dates are hypothetical.
+
+33
+00:01:53.432 --> 00:01:57.497
+Here, even perfect timing cannot fix the budget. That
+
+34
+00:01:57.497 --> 00:02:02.015
+distinction matters. Sam would need to ask about additional support.
+
+35
+00:02:02.015 --> 00:02:06.080
+The offline version uses a clearly labeled saved example.
+
+36
+00:02:06.680 --> 00:02:10.358
+The calculation runs locally in JavaScript. We tested every
+
+37
+00:02:10.358 --> 00:02:14.036
+combination of starting bill and aid weeks. Try changing
+
+38
+00:02:14.036 --> 00:02:17.714
+a date yourself. Gap Week shows when money runs
+
+39
+00:02:17.714 --> 00:02:21.392
+out, and which question to ask before it does.
+
