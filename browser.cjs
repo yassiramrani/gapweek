@@ -1,0 +1,107 @@
+const { chromium } = require(process.env.PW_PATH || 'playwright')
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const { pathToFileURL } = require('node:url')
+const path = require('node:path')
+const root = process.env.SHOTS || 'review'
+fs.mkdirSync(root, { recursive: true })
+;(async () => {
+  const browser = await chromium.launch({ channel: 'chrome' })
+  try {
+    const errors = []
+    for (const width of [1440, 390, 320, 768, 1024]) {
+      const page = await browser.newPage({
+        viewport: { width, height: width < 600 ? 844 : 1000 },
+        isMobile: width < 600,
+        hasTouch: width < 600,
+      })
+      page.setDefaultTimeout(4000)
+      page.on('pageerror', (e) => errors.push(String(e)))
+      await page.context().setOffline(true)
+      await page.goto(pathToFileURL(path.resolve('GapWeek.html')).href)
+      const val = (s) => page.locator(s).innerText()
+      const shot = async (name) => {
+        if ([1440, 390].includes(width))
+          await page.screenshot({ path: root + '/' + name + width + '.png', fullPage: true })
+        assert(
+          await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+          name + ' overflow ' + width,
+        )
+      }
+      assert.equal(await val('#gap'), '$640')
+      await page.click('#try')
+      assert.equal(await val('#gap'), '$0')
+      await shot('weekly')
+      await page.click('#inspectDays')
+      assert.equal(await val('#dayGap'), '$880')
+      assert.equal(await page.locator('#matrix button').count(), 112)
+      await shot('calendar')
+      await page.check('#weekdaysOnly')
+      assert.match(await val('#dayFix'), /Mar 15/)
+      await page.fill('#latest', '2027-03-12')
+      assert.match(await val('#dayFix'), /worst-case gap/)
+      await page.fill('#latest', '2027-05-09')
+      await page.uncheck('#weekdaysOnly')
+      await page.click('[data-route="onTime"]')
+      assert.equal(await val('#dayGap'), '$0')
+      await page.click('[data-lag="1"]')
+      assert.equal(await val('#dayGap'), '$920')
+      await page.click('[data-lag="0"]')
+      await page.click('[data-route="current"]')
+
+      await page.click('[data-route="robust"]')
+      await page.click('[data-lag="3"]')
+      assert.equal(await val('#dayGap'), '$0')
+      assert.match(await val('#dayFix'), /Mar 13/)
+      await shot('covered')
+      await page.click('#dayAsk')
+      const draft = await page.inputValue('textarea')
+      assert(draft.includes('Jan 18') && draft.includes('Mar 13'))
+      await page.click('#close')
+      await page.selectOption('#order', 'credit')
+      assert.match(await val('#dayFix'), /Mar 12/)
+      await page.fill('#extra', '2000')
+      assert.equal(await val('#dayEnd'), '−$1,020')
+      await page.fill('#extraDate', '2027-02-01')
+      await page.fill('#billDate', '2027-02-02')
+      assert.equal(await page.inputValue('#due'), '3')
+      await page.click('#matrix button[data-day="8"]')
+      await page.keyboard.press('ArrowRight')
+      assert.match(await val('#picked'), /Feb 2/)
+      const [csv] = await Promise.all([page.waitForEvent('download'), page.click('#dayCSV')])
+      const rows = fs.readFileSync(await csv.path(), 'utf8').split(/\r?\n/)
+      assert.equal(rows.length, 113)
+      assert.match(rows[15], /2027-02-01,.*2000,/)
+      await page.click('#reset')
+      assert.equal(await page.inputValue('#extra'), '0')
+      await page.fill('#date', '2028-02-28')
+      assert.match(await page.inputValue('#grantDate'), /2028-03-31/)
+      await page.selectOption('#sample', '2')
+      await page.getByText(/Saved API sample/).waitFor()
+      assert.equal(await val('#dayEnd'), '−$2,016')
+      await shot('grad')
+      await page.click('#weeklyMode')
+      assert.equal(await val('#end'), '−$2,016')
+      await page.selectOption('#sample', '0')
+      await page.click('#try')
+      await page.click('#safe')
+      await page.click('#try')
+      assert.equal(await val('#gap'), '$640')
+      await page.selectOption('#sample', '3')
+      assert.match(await val('#contrast'), /Week 5 closes at .*880/)
+      await page.click('#nextDay')
+      assert.match(await val('#picked'), /Feb 16/)
+      await page.click('#prevDay')
+      await page.mouse.move(1, 1)
+      await shot('monday')
+      await page.close()
+      console.log(width, 'passed')
+    }
+    assert.deepEqual(errors, [])
+  } finally {
+    await browser.close()
+  }
+})().catch((e) => {
+  console.error(e)
+  process.exitCode = 1
+})

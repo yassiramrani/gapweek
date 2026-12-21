@@ -1,13 +1,204 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GapWeek · Semester cash flow</title><link rel="stylesheet" href="style.css"></head>
-<body><header><div class="wrap top"><strong><svg width="34" height="32" viewBox="0 0 34 32" aria-hidden="true"><path d="M0 5h9v20h9V7h16" stroke="#5641ed" stroke-width="7" fill="none"/></svg>GapWeek</strong><nav><button id="guide">How it works</button><button class="outline" id="print">Print plan ↗</button></nav></div></header>
-<main class="wrap"><div class="intro"><div><div class="eyebrow">STUDENT FINANCE &nbsp; / &nbsp; 16 WEEKS</div><h1>Will your money arrive in time?</h1></div><div class="pick"><label for="sample">Start with an example</label><select id="sample"><option value="0">Campus job + grant</option><option value="1">Late scholarship</option><option value="2">GradBuddy · Minnesota</option></select></div></div>
-<div id="source" hidden></div>
-<div class="grid"><aside><div class="row"><h2>Semester inputs</h2><button id="reset">Reset</button></div><div id="fields"></div><label class="date">Semester starts<input type="date" id="date" value="2027-01-18"></label></aside>
-<section><div class="board"><div class="row"><span id="status"></span><span class="unit">USD &nbsp; / &nbsp; WEEKLY BALANCE</span></div><div class="stats"><div><small>Largest shortfall</small><b id="gap"></b></div><div><small>Semester end</small><b id="end"></b></div><div><small>Weeks below $0</small><b id="duration"></b></div></div>
-<div id="plot"></div><div class="inspect"><label for="week" id="read"></label><input id="week" type="range" min="1" max="16" value="4"></div></div>
-<div class="repair"><div class="eyebrow" id="count"></div><h2 id="fix"></h2><p id="detail"></p><div id="actions"><button class="primary" id="try">Preview change →</button><button id="ask">Draft a request</button></div></div>
-</section></div>
-<article id="stress"><div class="row"><div><div class="eyebrow">AID DELAY TEST</div><h2>What if the money arrives late?</h2></div><button id="safe" class="outline"></button></div><p id="risk"></p><div id="delays"></div><p id="hint"></p></article>
-<details id="ledger"><summary>Weekly cash flow <span>16 weeks</span></summary><div style="overflow:auto"><table><thead><tr><th>Week</th><th>Start</th><th>Money in</th><th>Money out</th><th>Balance</th></tr></thead><tbody></tbody></table></div><button id="csv">Download CSV ↓</button></details>
-<footer>Educational simulation only. Weekly totals can hide shortfalls within a week. Confirm dates with your school.<br>Edits stay in this tab. Refreshing clears them. No sign-in or bank connection.</footer></main>
-<dialog><button id="close" aria-label="Close">×</button><h2 id="title"></h2><div id="body"></div></dialog><script type="module" src="app.mjs"></script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>GapWeek · Semester cash flow</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <strong
+          ><svg width="34" height="32" viewBox="0 0 34 32" aria-hidden="true">
+            <path d="M0 5h9v20h9V7h16" stroke="#5641ed" stroke-width="7" fill="none" /></svg
+          >GapWeek</strong
+        >
+        <nav>
+          <button id="guide">How it works</button
+          ><button class="outline" id="print">Print plan ↗</button>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="intro">
+        <div>
+          <div class="eyebrow">STUDENT FINANCE &nbsp; / &nbsp; 16 WEEKS</div>
+          <h1>Will your money arrive in time?</h1>
+        </div>
+        <div class="pick">
+          <label for="sample">Start with an example</label
+          ><select id="sample">
+            <option value="0">Campus job + grant</option>
+            <option value="1">Late scholarship</option>
+            <option value="2">GradBuddy · Minnesota</option>
+            <option value="3">Monday bill, Friday grant</option>
+          </select>
+        </div>
+      </div>
+      <div id="source" hidden></div>
+      <div class="modebar">
+        <div class="modes" role="group" aria-label="Forecast detail">
+          <button id="weeklyMode" aria-pressed="true">Weekly totals</button
+          ><button id="dailyMode" aria-pressed="false">Day by day</button>
+        </div>
+        <button id="signal"></button><button id="backToActual" hidden>Undo weekly preview</button>
+      </div>
+      <div class="grid">
+        <aside>
+          <div class="row">
+            <h2>Semester inputs</h2>
+            <button id="reset">Reset</button>
+          </div>
+          <div id="fields"></div>
+          <label class="date"
+            >Semester starts<input
+              type="date"
+              id="date"
+              min="1900-01-01"
+              max="9998-12-31"
+              value="2027-01-18"
+          /></label>
+          <div id="datesPanel" hidden>
+            <h3>Payment days</h3>
+            <p class="muted">Dates below are assumptions. Adjust them to match your calendar.</p>
+            <label>Bill due<input type="date" id="billDate" /></label>
+            <label>Aid expected<input type="date" id="grantDate" /></label>
+            <label>Weekly pay<select id="payday"></select></label>
+            <label>Living costs<select id="costsDay"></select></label>
+            <label
+              >Same-day order<select id="order">
+                <option value="debit">Bills first</option>
+                <option value="credit">Income first</option>
+              </select></label
+            >
+            <label
+              >One-off cost ($)<input id="extra" type="number" value="0" min="0" max="999999"
+            /></label>
+            <label id="extraRow" hidden>Cost date<input id="extraDate" type="date" /></label>
+          </div>
+        </aside>
+        <section id="weekly">
+          <div class="board">
+            <div class="row">
+              <span id="status"></span><span class="unit">USD &nbsp; / &nbsp; WEEKLY BALANCE</span>
+            </div>
+            <div class="stats">
+              <div><small>Largest shortfall</small><b id="gap"></b></div>
+              <div><small>Semester end</small><b id="end"></b></div>
+              <div><small>Weeks below $0</small><b id="duration"></b></div>
+            </div>
+            <div id="plot"></div>
+            <div class="inspect">
+              <label for="week" id="read"></label
+              ><input id="week" type="range" min="1" max="16" value="4" />
+            </div>
+          </div>
+          <div class="repair">
+            <div class="eyebrow" id="count"></div>
+            <h2 id="fix"></h2>
+            <p id="detail"></p>
+            <div id="actions">
+              <button class="primary" id="try">Preview change →</button
+              ><button id="ask">Draft a request</button
+              ><button id="inspectDays">Check payment order →</button>
+            </div>
+          </div>
+        </section>
+        <section id="daily" hidden>
+          <div class="board">
+            <div class="row">
+              <span id="dayStatus" aria-live="polite"></span
+              ><span class="unit">USD &nbsp; / &nbsp; 112 DAYS</span>
+            </div>
+            <div class="stats">
+              <div><small>Largest shortfall</small><b id="dayGap"></b></div>
+              <div><small>Semester end</small><b id="dayEnd"></b></div>
+              <div><small>Days below $0</small><b id="dayCount"></b></div>
+            </div>
+            <p id="contrast"></p>
+            <div class="row mapKey">
+              <span>Daily low · select a date</span
+              ><span><i></i> Covered &nbsp; <i class="short"></i> Short</span>
+            </div>
+            <div id="matrix"></div>
+            <div class="symbols">B · Bill &nbsp; A · Aid &nbsp; ◆ · Both &nbsp; + · One-off cost</div>
+            <div class="receipt" aria-live="polite">
+              <div class="row">
+                <div class="browse">
+                  <button id="prevDay" aria-label="Previous day">‹</button><b id="picked"></b
+                  ><button id="nextDay" aria-label="Next day">›</button>
+                </div>
+                <span id="low"></span>
+              </div>
+              <div id="moves"></div>
+            </div>
+          </div>
+          <div class="repair">
+            <div class="eyebrow" id="proof"></div>
+            <h2 id="dayFix"></h2>
+            <p id="dayDetail"></p>
+            <div class="limits">
+              <label>Latest bill date <input type="date" id="latest" /></label>
+              <label><input type="checkbox" id="weekdaysOnly" /> Weekday extensions only</label>
+            </div>
+            <div class="routes" id="routes"></div>
+            <p id="scenarioRead" aria-live="polite"></p>
+            <div class="dayActions">
+              <button id="dayAsk" class="primary">Draft a request</button
+              ><button id="dayCSV">Daily CSV ↓</button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <article id="testDays" hidden>
+        <div class="eyebrow">AID DELAY TEST</div>
+        <h2>Would this bill date still work?</h2>
+        <p id="dayRisk"></p>
+        <div id="scenarios"></div>
+        <p id="dayHint"></p>
+      </article>
+      <article id="stress">
+        <div class="row">
+          <div>
+            <div class="eyebrow">AID DELAY TEST</div>
+            <h2>What if the money arrives late?</h2>
+          </div>
+          <button id="safe" class="outline"></button>
+        </div>
+        <p id="risk"></p>
+        <div id="delays"></div>
+        <p id="hint"></p>
+      </article>
+      <details id="ledger">
+        <summary>Weekly cash flow <span>16 weeks</span></summary>
+        <div style="overflow: auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Week</th>
+                <th>Start</th>
+                <th>Money in</th>
+                <th>Money out</th>
+                <th>Balance</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <button id="csv">Download CSV ↓</button>
+      </details>
+      <footer>
+        Educational simulation only. Weekly totals can hide shortfalls. Day by day models two posting
+        phases per day. Confirm dates with your school.<br />Edits stay in this tab. Refreshing clears
+        them. No sign-in or bank connection.
+      </footer>
+    </main>
+    <dialog>
+      <button id="close" aria-label="Close">×</button>
+      <h2 id="title"></h2>
+      <div id="body"></div>
+    </dialog>
+    <script type="module" src="app.mjs"></script>
+  </body>
+</html>
