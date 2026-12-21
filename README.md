@@ -2,11 +2,19 @@
 
 **College/University · Cosmo Hacks 2026 · Tech for Student & Community Life**
 
-Can a student finish a semester $980 ahead and still miss the first bill? Yes. GapWeek finds the week that a budget breaks, the smallest timing change that can help, and whether the change survives a late grant.
+A student can end the week with $1,420 and still be $880 short on Monday. GapWeek shows when that happens, tests alternate bill dates against late aid and prepares an editable request for the school.
 
-![GapWeek balance and preview](preview.png)
+[Try GapWeek](https://yassiramrani.github.io/gapweek/) · [Watch the silent walkthrough](https://yassiramrani.github.io/gapweek/demo.html)
 
-[Try the interactive demo](https://yassiramrani.github.io/gapweek/) · [Watch the 2-minute walkthrough](https://yassiramrani.github.io/gapweek/demo.html)
+![Daily calendar for a Monday bill and Friday grant](preview.png)
+
+## See the hidden gap
+
+1. Open **GapWeek.html** and select **Monday bill, Friday grant**. In the fictional semester starting January 18, 2027, week five opens with $460. Monday costs $240 and a $1,100 bill bring the balance to −$880.
+2. Select Friday, February 19. Pay and aid add $2,300. The week ends at +$1,420. Select **Weekly totals** to see why end-of-week accounting reports a $0 shortfall, then return to **Day by day**.
+3. Select **On-time aid** and try **+1 week** in the delay test. A February 20 bill works on schedule but now leaves a $920 shortfall.
+4. Select **Delay tested**. March 13 covers delays through three weeks when bills post first. Turn on **Weekday extensions only** to move the proposed Saturday to Monday, March 15. Set the latest date to March 12 to see the remaining gap.
+5. Inspect a day by tapping a square or using the previous and next buttons. With a square focused, use left/right for weeks and up/down for days. Export the selected scenario as a daily CSV. The editable note always uses the delay-tested date. It sends nothing.
 
 ## Run it
 
@@ -16,14 +24,24 @@ Open **GapWeek.html** in a modern browser. Everything works offline, including a
 
 For the **live GradBuddy API**, run `node server.mjs` with Node.js 22+ and open http://127.0.0.1:4177/ . Select **GradBuddy · Minnesota**. Look for “Live API” or “Saved API sample.” Stop the server with Ctrl+C. No packages or keys are needed.
 
-## Try this in one minute
+## Try the original weekly example
 
 1. Start with Campus job + grant. Inspect week 4. The balance is −$640 even though the final week ends at +$980.
 2. Preview a week 5 bill. The timing gap disappears. Scroll to the delay test. One week late brings back a $680 gap.
 3. Preview a week 8 bill. Every tested delay now has a $0 gap. Open the editable request to see the precise week to ask for. The app cannot send messages or change school records.
 4. Undo, select the Minnesota example and check the ending balance. In the saved example, timing alone leaves a $2,016 deficit. Change the values, inspect the ledger, print the plan or save a CSV locally.
 
-## How the engine works
+## Day-by-day engine
+
+The daily model treats a semester as 112 calendar days. Specify a payday, a weekly cost day, the expected aid date, a bill date and an optional one-off cost. Each day has two posting phases. Changing their order tests which funds are available before a debit. A day counts as short when a phase ends below zero.
+
+For each aid delay, the engine first builds a timeline without the tuition bill. For a candidate date, earlier balances stay unchanged and every balance from the debit onward falls by the amount of the bill. A forward pass tracks the lowest balance before the debit and a backward pass tracks the lowest balance from that point forward. Combining the two yields the largest shortfall at every bill date in linear time for each scenario.
+
+The planner keeps the original date and only considers extensions up to the chosen limit. It can exclude weekend extensions. It tries four delays from zero through three weeks, minimizes the worst shortfall and breaks ties by earliest date. The on-time comparison optimizes only the zero-delay case. No extra funding is assumed. Weekly previews feed their dates into the daily model. Daily cards leave the weekly inputs intact.
+
+The simulator assumes a constant weekly income and bundles weekly living costs into a single debit. A one-off cost applies only in the daily model. It does not model holidays, interest, fees, or exact intraday settlement. All dates require confirmation by the school. The exported CSV contains your entered numbers. Keep it private.
+
+## Weekly engine
 
 In each of 16 weeks, closing cash equals prior cash plus income and any aid, less living costs and any bill. The gap is the magnitude of the lowest negative closing balance, or zero. A negative balance represents an unmet need. No credit line is assumed.
 
@@ -41,10 +59,12 @@ The client divides annual tuition and estimated scholarships by two and divides 
 
 Run `node --test test.mjs` and `node build.mjs` to test the model and regenerate the portable HTML. Edit index.html, engine.mjs, app.mjs and style.css, then rebuild. The live server serves only explicit app files. No database.
 
-The tests cover late arrivals across the term boundary, positive and negative ending balances, sample conversion, and all 256 starting calendars. Browser review covered 360, 390, 768, 1024 and 1440 px, offline import, live import, undo, request wording, CSV export and the delay preview.
+Eight model tests include an independent posting-by-posting check of 48 seeded budgets × 112 dates × 4 delays (21,504 cases), all 256 starting weekly calendars, weekend and latest-date constraints, a one-off debit and aid falling outside the term. For optional UI tests in a disposable copy with Chrome, run `npm install --no-save --package-lock=false playwright@1.62.1` followed by `node browser.cjs`. The test writes synthetic screenshots into review/.
+
+The tests cover late arrivals across the term boundary, positive and negative ending balances, sample conversion, and all 256 starting calendars. Browser review covered 320, 390, 768, 1024 and 1440 px, offline import, live import, undo, request wording, CSV export and the delay preview.
 
 ## Limits and credits
 
 Whole USD, one bill, one aid payment, constant weekly income and spending. A weekly balance can hide a shortfall within the week. No interest, penalties or guarantees about disbursement. Confirm details with the school. Educational prototype with simulated scenarios and no measured student outcomes.
 
-OpenAI Codex assisted with ideation, implementation, tests, documentation and demo production. GapWeek itself uses deterministic arithmetic and search. The demo uses synthetic narration (Microsoft Ava via edge-tts), actual app screens and FFmpeg. No prior hackathon project code was imported.
+OpenAI Codex assisted with ideation, implementation, tests, documentation and demo production. GapWeek itself uses deterministic arithmetic and search. The silent walkthrough uses browser captures of the daily and weekly models with on-screen explanations. No prior hackathon project code was imported.
