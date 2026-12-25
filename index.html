@@ -158,6 +158,38 @@
         <div id="scenarios"></div>
         <p id="dayHint"></p>
       </article>
+      <article id="supportPlan" hidden>
+        <div class="support-heading">
+          <div>
+            <h2>Plan for the gap that remains</h2>
+            <p>Explore what one additional support payment could cover, even if aid arrives up to three weeks late.</p>
+          </div>
+          <span id="supportBill" class="support-tag"></span>
+        </div>
+        <div class="support-layout">
+          <div class="support-baseline">
+            <span>Minimum extra cash needed across all four delays</span>
+            <b id="supportNeed"></b>
+            <p id="supportDeadline"></p>
+            <p id="supportEnd"></p>
+            <button id="supportSuggest" class="outline">Simulate minimum support</button>
+          </div>
+          <div class="support-controls">
+            <div class="support-fields">
+              <label>Hypothetical support ($)<input id="supportAmount" type="number" min="0" max="99999999" step="1" value="0" /></label>
+              <label>Available at start of<input id="supportDate" type="date" /></label>
+            </div>
+            <div id="supportResult" class="support-result" aria-live="polite"></div>
+            <table class="support-table">
+              <caption>Largest remaining cash gap by aid delay</caption>
+              <thead><tr><th scope="col">Aid delay</th><th scope="col">Without support</th><th scope="col">With support</th></tr></thead>
+              <tbody id="supportRows"></tbody>
+            </table>
+            <button id="supportCopy" class="outline">Prepare an editable support summary</button>
+            <p class="support-note">Simulation only. Assumes a one-time, non-repayable credit available before that day's transactions. It does not change the calendar above, send a request, or assume any funding is approved.</p>
+          </div>
+        </div>
+      </article>
       <article id="stress">
         <div class="row">
           <div>
@@ -191,7 +223,7 @@
       <footer>
         Educational simulation only. Weekly totals can hide shortfalls. Day by day models two posting
         phases per day. Confirm dates with your school.<br />Edits stay in this tab. Refreshing clears
-        them. No sign-in or bank connection.
+        them. No sign-in or bank connection.<br />Built by Yassir Amrani · Cosmo Hacks 2026.
       </footer>
     </main>
     <dialog>

@@ -134,3 +134,45 @@ test('weekend exclusions, date limits and retained original bill date', () => {
   assert.equal(weekend.dates.length, 1)
   assert.equal(weekend.current.day, 5)
 })
+
+import { compareSupport, termDays } from './engine.mjs'
+test('support planner separates early shortfalls from amount and term-end deficits', () => {
+  const p = { ...base, due: 5 }, s = { ...initialDays }
+  const plan = compareSupport(p, s, 28, 0, 0)
+  assert.equal(plan.latestSafeDay, 28)
+  assert.ok(plan.required >= 880)
+  assert.equal(plan.remaining, plan.required)
+  assert.equal(compareSupport(p, s, 28, plan.latestSafeDay, plan.required).remaining, 0)
+  assert.ok(compareSupport(p, s, 28, plan.latestSafeDay + 1, plan.required).remaining > 0)
+  assert.equal(compareSupport(p, s, 28, plan.latestSafeDay, plan.required - 1).remaining, 1)
+  const safe = compareDays(p, s).robust
+  assert.equal(compareSupport(p, s, safe.day, 0).required, 0)
+  const deficit = compareSupport({ ...p, grant: 0 }, s, 28, 0)
+  assert.ok(deficit.endDeficit > 0)
+  assert.ok(deficit.required >= deficit.endDeficit)
+})
+test('support planner agrees with an independent daily posting simulation', () => {
+  for (const p of [base, { ...base, cash: 0, due: 8, aid: 15 }, { ...base, grant: 0 }, { ...base, cash: 5000 }])
+    for (const debitFirst of [true, false])
+      for (const bill of [0, 42, 111])
+        for (const day of [0, 7, 42, 111])
+          for (const amount of [0, 100, 2500]) {
+            const s = { ...initialDays, debitFirst, extra: 100, extraDay: 11 }
+            const actual = compareSupport(p, s, bill, day, amount)
+            const expected = [0, 1, 2, 3].map(lag => {
+              let cash = p.cash, low = cash
+              for (let d = 0; d < termDays; d++) {
+                if (d === day) cash += amount
+                const credits = (d % 7 === s.payday ? p.earn : 0) + (d === (p.aid - 1 + lag) * 7 + s.aidDay ? p.grant : 0)
+                const debits = (d % 7 === s.costsDay ? p.spend : 0) + (d === bill ? p.bill : 0) + (d === s.extraDay ? s.extra : 0)
+                for (const delta of debitFirst ? [-debits, credits] : [credits, -debits]) {
+                  cash += delta
+                  low = Math.min(low, cash)
+                }
+              }
+              return Math.max(0, -low)
+            })
+            assert.deepEqual(actual.scenarios.map(x => x.remaining), expected)
+            assert.equal(actual.remaining, Math.max(...expected))
+          }
+})

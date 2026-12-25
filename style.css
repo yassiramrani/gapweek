@@ -931,3 +931,45 @@ aside {
     break-inside: avoid;
   }
 }
+
+/* Support scenario: two sides of the same decision, not a new budget. */
+#supportPlan {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 24px;
+  margin: 22px 0;
+}
+.support-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.support-heading p { max-width: 65ch; color: #54586b; margin-top: 5px; }
+.support-tag { font-size: 13px; font-weight: 600; border: 1px solid #dcdee2; border-radius: 8px; padding: 6px 10px; white-space: nowrap; }
+.support-layout { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 24px; }
+.support-baseline { background: #f1effc; border-radius: 12px; padding: 20px; align-self: start; }
+.support-baseline > span { font-size: 14px; font-weight: 650; }
+.support-baseline > b { display: block; font-size: clamp(30px, 5vw, 44px); line-height: 1.2; margin: 5px 0 12px; font-variant-numeric: tabular-nums; letter-spacing: -.035em; }
+.support-baseline p { font-size: 14px; margin: 8px 0; }
+#supportSuggest { margin-top: 10px; color: var(--v); white-space: normal; }
+#supportSuggest:disabled { opacity: .55; cursor: not-allowed; text-decoration: none; }
+.support-controls { min-width: 0; }
+.support-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.support-fields label { font-size: 14px; font-weight: 600; min-width: 0; }
+.support-fields input { display: block; width: 100%; min-width: 0; border-radius: 8px; border: 1px solid #ccced7; padding: 9px; margin-top: 5px; background: white; }
+.support-result { margin: 15px 0; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: 600; background: #eaf4e9; color: #255f32; }
+.support-result[data-state="gap"] { background: #fff0e8; color: #8b3b13; }
+.support-table { width: 100%; font-size: 13px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.support-table caption { text-align: left; font-weight: 650; margin-bottom: 8px; }
+.support-table th, .support-table td { text-align: right; padding: 9px 5px; border-bottom: 1px solid var(--line); }
+.support-table th:first-child { text-align: left; }
+.support-table .remaining-gap { color: #8b3b13; font-weight: 650; }
+.support-table .remaining-covered { color: #255f32; font-weight: 650; }
+#supportCopy { margin-top: 14px; color: var(--v); white-space: normal; font-size: 13px; }
+.support-table th { white-space: normal; }
+.support-note { font-size: 12px; color: #54586b; margin-top: 14px; line-height: 1.5; }
+@media (max-width: 650px) {
+  #supportPlan { padding: 16px; }
+  .support-layout { grid-template-columns: 1fr; gap: 16px; }
+  .support-heading { display: block; }
+  .support-tag { display: inline-block; margin-top: 10px; white-space: normal; }
+  .support-fields { grid-template-columns: 1fr; }
+}
+@media print { #supportPlan { break-inside: avoid; } #supportSuggest { display: none; } }
