@@ -143,3 +143,35 @@ export function compareDays(p, s) {
     dates,
   }
 }
+
+// A one-time, hypothetical non-repayable support credit available at the
+// beginning of supportDay. We never assume that the school approves it.
+// Compare all four aid delays, without changing the user's underlying budget.
+export function compareSupport(p, s, billDay, supportDay, amount = 0) {
+  const scenarios = [0, 1, 2, 3].map((lag) => {
+    const plan = calendar(p, s, lag, billDay)
+    let prior = Math.max(0, -p.cash), after = 0
+    for (const day of plan.days) {
+      if (day.d < supportDay) prior = Math.max(prior, -day.minimum)
+      else after = Math.max(after, -day.minimum)
+    }
+    return {
+      lag,
+      before: prior,
+      after,
+      remaining: Math.max(prior, after - amount, 0),
+      baseline: plan.need,
+      first: plan.first,
+      end: plan.end,
+    }
+  })
+  const firsts = scenarios.map((x) => x.first).filter((x) => x !== null)
+  return {
+    required: Math.max(...scenarios.map((x) => x.baseline)),
+    latestSafeDay: firsts.length ? Math.min(...firsts) : null,
+    remaining: Math.max(...scenarios.map((x) => x.remaining)),
+    beforeSupport: Math.max(...scenarios.map((x) => x.before)),
+    endDeficit: Math.max(0, ...scenarios.map((x) => -x.end)),
+    scenarios,
+  }
+}

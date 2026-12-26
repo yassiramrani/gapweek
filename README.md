@@ -2,6 +2,8 @@
 
 **College/University · Cosmo Hacks 2026 · Tech for Student & Community Life**
 
+Project by **Yassir Amrani**.
+
 A student can end the week with $1,420 and still be $880 short on Monday. GapWeek shows when that happens, tests alternate bill dates against late aid and prepares an editable request for the school.
 
 [Try GapWeek](https://yassiramrani.github.io/gapweek/) · [Watch the silent walkthrough](https://yassiramrani.github.io/gapweek/demo.html)
@@ -14,7 +16,8 @@ A student can end the week with $1,420 and still be $880 short on Monday. GapWee
 2. Select Friday, February 19. Pay and aid add $2,300. The week ends at +$1,420. Select **Weekly totals** to see why end-of-week accounting reports a $0 shortfall, then return to **Day by day**.
 3. Select **On-time aid** and try **+1 week** in the delay test. A February 20 bill works on schedule but now leaves a $920 shortfall.
 4. Select **Delay tested**. March 13 covers delays through three weeks when bills post first. Turn on **Weekday extensions only** to move the proposed Saturday to Monday, March 15. Set the latest date to March 12 to see the remaining gap.
-5. Inspect a day by tapping a square or using the previous and next buttons. With a square focused, use left/right for weeks and up/down for days. Export the selected scenario as a daily CSV. The editable note always uses the delay-tested date. It sends nothing.
+5. On **As entered**, open the support planner beneath the delay test. It shows the minimum additional cash required across all four delays, the latest safe arrival date, and any deficit remaining at semester end. Simulate that amount, then move it one day later to see why late help cannot undo an earlier gap. Prepare an editable support summary with the amount, date, and remaining gap to discuss with the school. The simulation is separate from the calendar, assumes non-repayable support available before the day’s transactions, and sends nothing.
+6. Inspect a day by tapping a square or using the previous and next buttons. With a square focused, use left/right for weeks and up/down for days. Export the selected scenario as a daily CSV. The editable note always uses the delay-tested date. It sends nothing.
 
 ## Run it
 
@@ -59,7 +62,9 @@ The client divides annual tuition and estimated scholarships by two and divides 
 
 Run `node --test test.mjs` and `node build.mjs` to test the model and regenerate the portable HTML. Edit index.html, engine.mjs, app.mjs and style.css, then rebuild. The live server serves only explicit app files. No database.
 
-Eight model tests include an independent posting-by-posting check of 48 seeded budgets × 112 dates × 4 delays (21,504 cases), all 256 starting weekly calendars, weekend and latest-date constraints, a one-off debit and aid falling outside the term. For optional UI tests in a disposable copy with Chrome, run `npm install --no-save --package-lock=false playwright@1.62.1` followed by `node browser.cjs`. The test writes synthetic screenshots into review/.
+Ten model tests include an independent posting-by-posting check of 48 seeded budgets × 112 dates × 4 delays (21,504 cases), all 256 starting weekly calendars, weekend and latest-date constraints, a one-off debit and aid falling outside the term. For optional UI tests in a disposable copy with Chrome, run `npm install --no-save --package-lock=false playwright@1.62.1` followed by `node browser.cjs`. The test writes synthetic screenshots into review/.
+
+The support planner checks all four delay scenarios and separates shortfalls before the support date from those a hypothetical credit could cover. Its tests compare 1,152 independent scenario simulations and verify the exact minimum and latest safe date. No funding, borrowing, or school approval is assumed.
 
 The tests cover late arrivals across the term boundary, positive and negative ending balances, sample conversion, and all 256 starting calendars. Browser review covered 320, 390, 768, 1024 and 1440 px, offline import, live import, undo, request wording, CSV export and the delay preview.
 

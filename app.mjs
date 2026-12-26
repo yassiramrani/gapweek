@@ -6,6 +6,7 @@ import {
   fromPlan,
   calendar,
   compareDays,
+  compareSupport,
   initialDays,
   termDays,
 } from './engine.mjs'
@@ -376,6 +377,8 @@ async function load() {
     idx = $('#sample').selectedIndex,
     box = $('#source')
   settings = { ...initialDays }
+  supportAmount = 0
+  supportDay = null
   original = null
   box.hidden = idx !== 2
   $('#date').value = '2027-01-18'
@@ -450,7 +453,9 @@ $('#csv').onclick = () => {
 let dailyMode = false,
   settings = { ...initialDays },
   route = 'current',
-  lag = 0
+  lag = 0,
+  supportAmount = 0,
+  supportDay = null
 const utcDay = (d) =>
   new Date(
     Date.parse((($('#date').validity.valid && $('#date').value) || '2027-01-18') + 'T00:00:00Z') +
@@ -471,7 +476,7 @@ const toOffset = (value) => Math.round((Date.parse(value) - utcDay(0).valueOf())
 const modes = (on) => {
   dailyMode = on
   for (const id of ['weekly', 'stress', 'ledger', 'signal']) $('#' + id).hidden = on
-  for (const id of ['daily', 'testDays', 'datesPanel']) $('#' + id).hidden = !on
+  for (const id of ['daily', 'testDays', 'datesPanel', 'supportPlan']) $('#' + id).hidden = !on
   $('#weeklyMode').setAttribute('aria-pressed', !on)
   $('#dailyMode').setAttribute('aria-pressed', on)
   route = 'current'
@@ -650,6 +655,7 @@ function drawDaily() {
   dateInputs()
   const all = compareDays(p, settings)
   const chosen = all[route]
+  drawSupport(chosen.day)
   const plan = calendar(p, settings, lag, chosen.day)
   const expected = (p.aid - 1) * 7 + settings.aidDay
   txt(
@@ -842,6 +848,65 @@ function drawDaily() {
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 }
+function drawSupport(billDay) {
+  const day = supportDay ?? 0
+  const plan = compareSupport(p, settings, billDay, day, supportAmount)
+  txt('#supportBill', 'Bill on ' + pretty(billDay, true))
+  txt('#supportNeed', m(plan.required))
+  txt('#supportDeadline', plan.latestSafeDay === null
+    ? 'No additional funding needed in the four tested delays.'
+    : 'Available by ' + pretty(plan.latestSafeDay, true) + ', before any shortage occurs.')
+  txt('#supportEnd', plan.endDeficit
+    ? 'Up to ' + m(plan.endDeficit) + ' remains unfunded at semester end without extra support. A temporary advance may not resolve this.'
+    : (plan.required ? 'All four scenarios finish with a nonnegative semester balance before support; the gap is a timing problem.' : 'All four scenarios finish with a nonnegative semester balance.'))
+  const dateInput = $('#supportDate'), amountInput = $('#supportAmount')
+  dateInput.min = isoDay(0)
+  dateInput.max = isoDay(termDays - 1)
+  dateInput.value = isoDay(day)
+  if (document.activeElement !== amountInput) amountInput.value = supportAmount
+  $('#supportSuggest').disabled = plan.required === 0
+  $('#supportSuggest').onclick = () => {
+    supportDay = plan.latestSafeDay
+    supportAmount = plan.required
+    amountInput.value = supportAmount
+    drawSupport(billDay)
+  }
+  amountInput.oninput = () => {
+    supportAmount = Math.min(99999999, Math.max(0, Math.round(Number(amountInput.value) || 0)))
+    drawSupport(billDay)
+  }
+  amountInput.onblur = () => { amountInput.value = supportAmount }
+  dateInput.onchange = () => {
+    if (dateInput.value && dateInput.validity.valid) supportDay = toOffset(dateInput.value)
+    drawSupport(billDay)
+  }
+  const result = $('#supportResult')
+  result.dataset.state = plan.remaining ? 'gap' : 'covered'
+  result.textContent = plan.remaining
+    ? m(plan.remaining) + ' worst-case gap remains.' + (plan.beforeSupport
+        ? ' Up to ' + m(plan.beforeSupport) + ' occurs before the selected support date; funds arriving later cannot cover that earlier gap.'
+        : ' Increase the hypothetical amount to test coverage.')
+    : 'All four tested scenarios are covered' + (supportAmount ? ' with this hypothetical support.' : ' without extra support.')
+  $('#supportCopy').onclick = () => {
+    modal('Support summary', '<p>Edit this summary before sharing it with your school. Nothing is sent.</p><textarea aria-label="Request text"></textarea><button class="primary" id="copy">Copy summary</button>')
+    $('textarea').value =
+      'Hello,\n\nI’m reviewing my semester cash flow. With the bill on ' + pretty(billDay, true) +
+      ', I modeled aid arriving on time or up to three weeks late. ' +
+      (plan.required
+        ? 'My largest simulated gap is ' + m(plan.required) + '. Extra support would need to be available by ' +
+          pretty(plan.latestSafeDay, true) + ', before that day’s payments. '
+        : 'The simulated balance stays at or above zero across all four delays. ') +
+      (plan.endDeficit ? 'Without support, the largest projected semester-end deficit is ' + m(plan.endDeficit) + '. ' : '') +
+      (supportAmount ? 'I also tested ' + m(supportAmount) + ' of hypothetical support available on ' +
+        pretty(day, true) + '; the largest remaining gap is ' + m(plan.remaining) + '. ' : '') +
+      '\n\nCould you confirm my payment and aid dates and advise what support is available? These are estimates, not confirmed dates or funding.\n\nThank you.'
+    $('#copy').onclick = copyNote
+  }
+  $('#supportRows').innerHTML = plan.scenarios.map((x) =>
+    '<tr><th scope="row">' + (x.lag ? '+' + x.lag + ' week' + (x.lag > 1 ? 's' : '') : 'On time') +
+    '</th><td>' + m(x.baseline) + '</td><td class="' + (x.remaining ? 'remaining-gap' : 'remaining-covered') + '">' +
+    m(x.remaining) + '</td></tr>').join('')
+}
 function dailyNote(current, target, arrival) {
   modal(
     'Ask your school',
@@ -865,7 +930,7 @@ function dailyNote(current, target, arrival) {
       : '') +
     (p.bill ? msg : '') +
     (target.worst
-      ? 'Even with date changes, I may still have a shortfall. Could we discuss available support? '
+      ? 'Even with the suggested date, my simulation indicates a possible shortfall of up to ' + m(target.worst) + '. Could we discuss available support? '
       : '') +
     'Please confirm any fees and the order in which payments and credits are posted.\n\nThank you.'
   $('#copy').onclick = copyNote
